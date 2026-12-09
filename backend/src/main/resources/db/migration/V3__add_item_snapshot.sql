@@ -1,0 +1,3 @@
+ALTER TABLE request_item
+    ADD COLUMN product_name VARCHAR(150) NOT NULL DEFAULT '',
+    ADD COLUMN line_total   NUMERIC(14, 2) NOT NULL DEFAULT 0;
