@@ -1,6 +1,9 @@
 import { useState } from 'react';
-import { api, ApiError } from '../lib/api';
+import { api } from '../lib/api';
+import { formatPrNo } from '../lib/format';
+import { friendlyErrorMessage } from '../lib/errorMessages';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { DecisionModal } from './DecisionModal';
 import { OrderModal } from './OrderModal';
 import type { PurchaseRequest } from '../types';
@@ -12,6 +15,7 @@ interface ActionPanelProps {
 
 export function ActionPanel({ request, onMutated }: ActionPanelProps) {
   const { user } = useAuth();
+  const { showToast, handleApiError } = useToast();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [modal, setModal] = useState<'APPROVE' | 'REJECT' | 'ORDER' | null>(null);
@@ -33,9 +37,12 @@ export function ActionPanel({ request, onMutated }: ActionPanelProps) {
     setError(null);
     try {
       await api.post(`/api/requests/${request.id}/submit`);
+      showToast(`${formatPrNo(request.id)} submitted for approval.`, 'success');
       await onMutated();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Submit failed');
+      if (!handleApiError(err, onMutated)) {
+        setError(friendlyErrorMessage(err, 'Submit failed'));
+      }
     } finally {
       setBusy(false);
     }

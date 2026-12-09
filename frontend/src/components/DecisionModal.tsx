@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { api, ApiError } from '../lib/api';
+import { api } from '../lib/api';
+import { formatPrNo } from '../lib/format';
+import { friendlyErrorMessage } from '../lib/errorMessages';
+import { useToast } from '../context/ToastContext';
 import type { PurchaseRequest } from '../types';
 
 interface DecisionModalProps {
@@ -9,9 +12,8 @@ interface DecisionModalProps {
   onSuccess: () => Promise<void>;
 }
 
-const formatPrNo = (id: number) => `PR-${String(id).padStart(5, '0')}`;
-
 export function DecisionModal({ request, action, onClose, onSuccess }: DecisionModalProps) {
+  const { showToast, handleApiError } = useToast();
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,10 +29,18 @@ export function DecisionModal({ request, action, onClose, onSuccess }: DecisionM
         action,
         comment: comment.trim() || null,
       });
+      showToast(
+        isApprove ? `${formatPrNo(request.id)} approved.` : `${formatPrNo(request.id)} rejected.`,
+        'success'
+      );
       await onSuccess();
       onClose();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not record decision');
+      if (handleApiError(err, onSuccess)) {
+        onClose();
+      } else {
+        setError(friendlyErrorMessage(err, 'Could not record decision'));
+      }
     } finally {
       setSubmitting(false);
     }

@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { api, ApiError } from '../lib/api';
+import { api } from '../lib/api';
+import { formatPrNo } from '../lib/format';
+import { friendlyErrorMessage } from '../lib/errorMessages';
+import { useToast } from '../context/ToastContext';
 import type { PurchaseRequest } from '../types';
 
 interface OrderModalProps {
@@ -8,9 +11,8 @@ interface OrderModalProps {
   onSuccess: () => Promise<void>;
 }
 
-const formatPrNo = (id: number) => `PR-${String(id).padStart(5, '0')}`;
-
 export function OrderModal({ request, onClose, onSuccess }: OrderModalProps) {
+  const { showToast, handleApiError } = useToast();
   const defaultPo = `PO-${new Date().getFullYear()}-${String(request.id).padStart(5, '0')}`;
   const [poNumber, setPoNumber] = useState(defaultPo);
   const [submitting, setSubmitting] = useState(false);
@@ -22,10 +24,15 @@ export function OrderModal({ request, onClose, onSuccess }: OrderModalProps) {
     setError(null);
     try {
       await api.post(`/api/requests/${request.id}/order`, { poNumber: poNumber.trim() });
+      showToast(`${formatPrNo(request.id)} marked as ordered (${poNumber.trim()}).`, 'success');
       await onSuccess();
       onClose();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not mark request as ordered');
+      if (handleApiError(err, onSuccess)) {
+        onClose();
+      } else {
+        setError(friendlyErrorMessage(err, 'Could not mark request as ordered'));
+      }
     } finally {
       setSubmitting(false);
     }
