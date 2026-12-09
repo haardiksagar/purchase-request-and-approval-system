@@ -26,8 +26,9 @@ public class PurchaseRequestController {
     }
 
     @GetMapping
-    public List<PurchaseRequestResponse> list(Authentication auth) {
-        return requestService.list(auth.getName());
+    public List<PurchaseRequestResponse> list(@RequestParam(defaultValue = "false") boolean all,
+                                              Authentication auth) {
+        return requestService.list(all, auth.getName());
     }
 
     @GetMapping("/{id}")
