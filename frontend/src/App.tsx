@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Layout } from './components/Layout';
 import { LoginPage } from './pages/LoginPage';
+import { RequestsPage } from './pages/RequestsPage';
 import type { ReactNode } from 'react';
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -21,7 +22,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route element={<RequireAuth><Layout /></RequireAuth>}>
-            <Route path="/requests" element={<Placeholder title="Purchase Requests" />} />
+            <Route path="/requests" element={<RequestsPage />} />
             <Route path="/requests/new" element={<Placeholder title="New Purchase Request" />} />
             <Route path="/approvals" element={<Placeholder title="Approval Queue" />} />
             <Route path="/products" element={<Placeholder title="Biotech Catalogue (INR)" />} />
