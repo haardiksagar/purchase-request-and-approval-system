@@ -44,6 +44,9 @@ public class PurchaseRequest {
     @Column(name = "po_number", unique = true)
     private String poNumber;
 
+    @Column(name = "ordered_at")
+    private Instant orderedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
