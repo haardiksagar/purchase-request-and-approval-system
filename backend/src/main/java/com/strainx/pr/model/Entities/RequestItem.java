@@ -1,4 +1,4 @@
-package com.strainx.pr.model;
+package com.strainx.pr.model.Entities;
 
 import jakarta.persistence.*;
 import lombok.Getter;

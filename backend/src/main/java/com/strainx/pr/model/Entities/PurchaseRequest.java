@@ -1,4 +1,4 @@
-package com.strainx.pr.model;
+package com.strainx.pr.model.Entities;
 
 import com.strainx.pr.model.enums.RequestStatus;
 import jakarta.persistence.*;
