@@ -13,7 +13,6 @@ import com.strainx.pr.model.enums.Action;
 import com.strainx.pr.model.enums.ApprovalDecision;
 import com.strainx.pr.model.enums.RequestStatus;
 import com.strainx.pr.model.enums.Stage;
-import com.strainx.pr.model.enums.UserRole;
 import com.strainx.pr.repository.AppUserRepository;
 import com.strainx.pr.repository.ApprovalRepository;
 import com.strainx.pr.repository.ProductRepository;
@@ -38,6 +37,7 @@ public class PurchaseRequestService {
     private final ProductRepository productRepo;
     private final AppUserRepository userRepo;
     private final ApprovalRepository approvalRepo;
+    private final AuthorizationService authService;
 
     @Transactional
     public PurchaseRequestResponse create(CreateRequestDto dto, String userEmail) {
@@ -81,21 +81,19 @@ public class PurchaseRequestService {
     }
 
     @Transactional(readOnly = true)
-    public List<PurchaseRequestResponse> list(String userEmail) {
+    public List<PurchaseRequestResponse> list(boolean all, String userEmail) {
         AppUser user = getUser(userEmail);
-        List<PurchaseRequest> list = (user.getRole() == UserRole.EMPLOYEE)
-                ? requestRepo.findByRequesterIdOrderByCreatedAtDesc(user.getId())
-                : requestRepo.findAllByOrderByCreatedAtDesc();
-        return list.stream().map(PurchaseRequestResponse::from).toList();
+        return requestRepo.findVisible(all, user.getId(), user.getRole())
+                .stream()
+                .map(PurchaseRequestResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public PurchaseRequestResponse getById(Long id, String userEmail) {
         AppUser user = getUser(userEmail);
         PurchaseRequest pr = getRequest(id);
-        if (user.getRole() == UserRole.EMPLOYEE && !pr.getRequester().getId().equals(user.getId())) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "You can only view your own requests");
-        }
+        authService.assertCanView(pr, user);
         return PurchaseRequestResponse.from(pr);
     }
 
@@ -103,10 +101,7 @@ public class PurchaseRequestService {
     public PurchaseRequestResponse submit(Long id, String userEmail) {
         AppUser user = getUser(userEmail);
         PurchaseRequest pr = getRequest(id);
-
-        if (!pr.getRequester().getId().equals(user.getId())) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only the requester can submit this request");
-        }
+        authService.assertCanSubmit(pr, user);
 
         pr.apply(Action.SUBMIT);
         addPendingApproval(pr, Stage.MANAGER);
@@ -120,11 +115,8 @@ public class PurchaseRequestService {
         }
 
         AppUser approver = getUser(userEmail);
-        Stage stage = switch (approver.getRole()) {
-            case MANAGER -> Stage.MANAGER;
-            case PROCUREMENT -> Stage.PROCUREMENT;
-            default -> throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only managers or procurement can decide");
-        };
+        PurchaseRequest pr = getRequest(id);
+        Stage stage = authService.assertCanDecide(pr, approver);
 
         ApprovalDecision decision = (dto.action() == Action.APPROVE)
                 ? ApprovalDecision.APPROVED
@@ -140,22 +132,20 @@ public class PurchaseRequestService {
                     "Request is not awaiting " + stage + " approval");
         }
 
-        PurchaseRequest pr = getRequest(id);
-        pr.apply(dto.action());
+        PurchaseRequest updatedPr = getRequest(id);
+        updatedPr.apply(dto.action());
 
-        if (pr.getStatus() == RequestStatus.PENDING_PROCUREMENT) {
-            addPendingApproval(pr, Stage.PROCUREMENT);
+        if (updatedPr.getStatus() == RequestStatus.PENDING_PROCUREMENT) {
+            addPendingApproval(updatedPr, Stage.PROCUREMENT);
         }
 
-        return PurchaseRequestResponse.from(requestRepo.save(pr));
+        return PurchaseRequestResponse.from(requestRepo.save(updatedPr));
     }
 
     @Transactional
     public PurchaseRequestResponse order(Long id, String userEmail) {
         AppUser user = getUser(userEmail);
-        if (user.getRole() != UserRole.PROCUREMENT) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only procurement can place orders");
-        }
+        authService.assertCanOrder(user);
 
         PurchaseRequest pr = getRequest(id);
         pr.apply(Action.ORDER);
