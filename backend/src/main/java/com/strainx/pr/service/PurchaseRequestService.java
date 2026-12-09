@@ -150,7 +150,13 @@ public class PurchaseRequestService {
         PurchaseRequest pr = getRequest(id);
         pr.apply(Action.ORDER);
         pr.setPoNumber("PO-" + LocalDate.now().getYear() + "-" + String.format("%05d", pr.getId()));
+        pr.setOrderedAt(Instant.now());
         return PurchaseRequestResponse.from(requestRepo.save(pr));
+    }
+
+    @Transactional(readOnly = true)
+    public void assertIsProcurement(String userEmail) {
+        authService.assertIsProcurement(getUser(userEmail));
     }
 
     private void addPendingApproval(PurchaseRequest pr, Stage stage) {
