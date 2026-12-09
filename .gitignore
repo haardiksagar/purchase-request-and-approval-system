@@ -1,0 +1,14 @@
+# Build & IDE
+target/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Env & local docs
+.env
+*.pdf

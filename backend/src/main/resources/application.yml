@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: purchase-request
+  datasource:
+    url: jdbc:postgresql://localhost:5432/helix_pr
+    username: strainx
+    password: strainx
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: helix-pr-postgres
+    environment:
+      POSTGRES_DB: helix_pr
+      POSTGRES_USER: strainx
+      POSTGRES_PASSWORD: strainx
+    ports:
+      - "5432:5432"
+    volumes:
+      - helix_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U strainx -d helix_pr"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  helix_pgdata:
