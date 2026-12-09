@@ -5,6 +5,7 @@ import { LoginPage } from './pages/LoginPage';
 import { RequestsPage } from './pages/RequestsPage';
 import { NewRequestPage } from './pages/NewRequestPage';
 import { RequestDetailPage } from './pages/RequestDetailPage';
+import { InboxPage } from './pages/InboxPage';
 import type { ReactNode } from 'react';
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -27,7 +28,7 @@ export default function App() {
             <Route path="/requests" element={<RequestsPage />} />
             <Route path="/requests/new" element={<NewRequestPage />} />
             <Route path="/requests/:id" element={<RequestDetailPage />} />
-            <Route path="/approvals" element={<Placeholder title="Approval Queue" />} />
+            <Route path="/inbox" element={<InboxPage />} />
             <Route path="/products" element={<Placeholder title="Biotech Catalogue (INR)" />} />
             <Route path="/export" element={<Placeholder title="Tally CSV Export" />} />
             <Route path="*" element={<Navigate to="/requests" replace />} />

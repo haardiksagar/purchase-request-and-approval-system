@@ -11,7 +11,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: '/requests',     label: 'My Requests',   roles: ['EMPLOYEE', 'MANAGER'] },
   { to: '/requests/new', label: 'New Request',   roles: ['EMPLOYEE', 'MANAGER'] },
-  { to: '/approvals',    label: 'Approvals',     roles: ['MANAGER', 'PROCUREMENT'] },
+  { to: '/inbox',        label: 'Inbox',         roles: ['MANAGER', 'PROCUREMENT'] },
   { to: '/requests',     label: 'All Requests',  roles: ['PROCUREMENT'] },
   { to: '/export',       label: 'Tally Export',  roles: ['PROCUREMENT'] },
   { to: '/products',     label: 'Catalogue',     roles: ['EMPLOYEE', 'MANAGER', 'PROCUREMENT'] },
