@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { Layout } from './components/Layout';
 import { LoginPage } from './pages/LoginPage';
 import { RequestsPage } from './pages/RequestsPage';
+import { NewRequestPage } from './pages/NewRequestPage';
 import type { ReactNode } from 'react';
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -23,7 +24,8 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route element={<RequireAuth><Layout /></RequireAuth>}>
             <Route path="/requests" element={<RequestsPage />} />
-            <Route path="/requests/new" element={<Placeholder title="New Purchase Request" />} />
+            <Route path="/requests/new" element={<NewRequestPage />} />
+            <Route path="/requests/:id" element={<Placeholder title="Purchase Request Detail" />} />
             <Route path="/approvals" element={<Placeholder title="Approval Queue" />} />
             <Route path="/products" element={<Placeholder title="Biotech Catalogue (INR)" />} />
             <Route path="/export" element={<Placeholder title="Tally CSV Export" />} />
