@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
+import { formatInr } from '../lib/format';
+import { friendlyErrorMessage } from '../lib/errorMessages';
+import { useToast } from '../context/ToastContext';
 import { AiDraftBox } from '../components/AiDraftBox';
 import type { ParsedRequestResponse, Product, PurchaseRequest } from '../types';
 
@@ -9,11 +12,9 @@ interface LineRow {
   quantity: number;
 }
 
-const formatInr = (amount: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
-
 export function NewRequestPage() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const [products, setProducts] = useState<Product[]>([]);
   const [rows, setRows] = useState<LineRow[]>([{ productId: '', quantity: 1 }]);
@@ -80,13 +81,14 @@ export function NewRequestPage() {
         items: validItems,
         submit,
       });
+      showToast(submit ? 'Request submitted for approval.' : 'Draft saved.', 'success');
       navigate(`/requests/${created.id}`);
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message);
+      if (err instanceof ApiError && err.status === 400) {
+        setError(friendlyErrorMessage(err));
         setFieldErrors(err.errors ?? {});
       } else {
-        setError('Could not create purchase request');
+        showToast(friendlyErrorMessage(err, 'Could not create purchase request'), 'error');
       }
     } finally {
       setSubmitting(false);
@@ -125,49 +127,59 @@ export function NewRequestPage() {
             {rows.map((row, idx) => {
               const selected = row.productId ? productById.get(row.productId) : undefined;
               const lineTotal = selected ? selected.unitPriceInr * (row.quantity || 0) : 0;
+              const rowError =
+                fieldErrors[`items[${idx}].quantity`] ?? fieldErrors[`items[${idx}].productId`];
 
               return (
-                <div key={idx} className="grid grid-cols-12 items-center gap-2">
-                  <select
-                    value={row.productId}
-                    onChange={(e) =>
-                      updateRow(idx, { productId: e.target.value ? Number(e.target.value) : '' })
-                    }
-                    className="col-span-6 rounded-md border px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  >
-                    <option value="">Select a biotech product...</option>
-                    {products.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.sku} — {p.name} ({formatInr(p.unitPriceInr)})
-                      </option>
-                    ))}
-                  </select>
+                <div key={idx} className="space-y-1">
+                  <div className="grid grid-cols-12 items-center gap-2">
+                    <select
+                      value={row.productId}
+                      onChange={(e) =>
+                        updateRow(idx, { productId: e.target.value ? Number(e.target.value) : '' })
+                      }
+                      className={`col-span-6 rounded-md border px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none ${
+                        rowError ? 'border-red-400' : ''
+                      }`}
+                    >
+                      <option value="">Select a biotech product...</option>
+                      {products.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.sku} — {p.name} ({formatInr(p.unitPriceInr)})
+                        </option>
+                      ))}
+                    </select>
 
-                  <input
-                    type="number"
-                    min={1}
-                    value={row.quantity}
-                    onChange={(e) => updateRow(idx, { quantity: Math.max(1, Number(e.target.value)) })}
-                    className="col-span-2 rounded-md border px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
+                    <input
+                      type="number"
+                      min={1}
+                      value={row.quantity}
+                      onChange={(e) => updateRow(idx, { quantity: Math.max(1, Number(e.target.value)) })}
+                      className={`col-span-2 rounded-md border px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none ${
+                        rowError ? 'border-red-400' : ''
+                      }`}
+                    />
 
-                  <div className="col-span-3 text-right text-sm font-medium text-slate-700">
-                    {formatInr(lineTotal)}
+                    <div className="col-span-3 text-right text-sm font-medium text-slate-700">
+                      {formatInr(lineTotal)}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => removeRow(idx)}
+                      disabled={rows.length === 1}
+                      className="col-span-1 text-right text-xs text-slate-400 hover:text-red-600 disabled:opacity-30"
+                      title="Remove item"
+                    >
+                      ✕
+                    </button>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => removeRow(idx)}
-                    disabled={rows.length === 1}
-                    className="col-span-1 text-right text-xs text-slate-400 hover:text-red-600 disabled:opacity-30"
-                    title="Remove item"
-                  >
-                    ✕
-                  </button>
+                  {rowError && <p className="text-xs text-red-600">{rowError}</p>}
                 </div>
               );
             })}
           </div>
+          {fieldErrors.items && <p className="mt-1 text-xs text-red-600">{fieldErrors.items}</p>}
         </div>
 
         <div className="max-w-xs">
@@ -196,7 +208,9 @@ export function NewRequestPage() {
             value={justification}
             onChange={(e) => setJustification(e.target.value)}
             placeholder="Explain the experiment, batch, or lab need (at least 20 characters)..."
-            className="mt-1 w-full rounded-md border px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+            className={`mt-1 w-full rounded-md border px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none ${
+              fieldErrors.justification ? 'border-red-400' : ''
+            }`}
           />
           {fieldErrors.justification && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.justification}</p>
