@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
+import { formatDateTime, formatInr, formatPrNo } from '../lib/format';
 import { StatusBadge } from '../components/StatusBadge';
 import { ActionPanel } from '../components/ActionPanel';
 import { ApprovalTimeline } from '../components/ApprovalTimeline';
+import { LoadingState } from '../components/UiStates';
 import type { PurchaseRequest } from '../types';
-
-const formatInr = (amount: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
-
-const formatPrNo = (id: number) => `PR-${String(id).padStart(5, '0')}`;
 
 export function RequestDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -33,7 +30,7 @@ export function RequestDetailPage() {
     loadDetail();
   }, [loadDetail]);
 
-  if (loading) return <p className="text-sm text-slate-500">Loading request details...</p>;
+  if (loading) return <LoadingState label="Loading request details..." />;
   if (error || !request) {
     return (
       <div className="space-y-3">
@@ -84,10 +81,7 @@ export function RequestDetailPage() {
         <div>
           <div className="text-xs font-medium uppercase text-slate-400">Created</div>
           <div className="mt-1 text-sm text-slate-700">
-            {new Date(request.createdAt).toLocaleString('en-IN', {
-              dateStyle: 'medium',
-              timeStyle: 'short',
-            })}
+            {formatDateTime(request.createdAt)}
           </div>
         </div>
         <div>

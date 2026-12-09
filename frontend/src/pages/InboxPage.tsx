@@ -1,21 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
+import { formatDate, formatInr, formatPrNo } from '../lib/format';
 import { useAuth } from '../context/AuthContext';
 import { StatusBadge } from '../components/StatusBadge';
 import { DecisionModal } from '../components/DecisionModal';
 import { OrderModal } from '../components/OrderModal';
+import { EmptyState, LoadingState } from '../components/UiStates';
 import type { PurchaseRequest } from '../types';
 
 type ActiveModal =
   | { type: 'APPROVE' | 'REJECT'; request: PurchaseRequest }
   | { type: 'ORDER'; request: PurchaseRequest }
   | null;
-
-const formatInr = (amount: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
-
-const formatPrNo = (id: number) => `PR-${String(id).padStart(5, '0')}`;
 
 export function InboxPage() {
   const { user } = useAuth();
@@ -57,7 +54,7 @@ export function InboxPage() {
     );
   }
 
-  if (loading) return <p className="text-sm text-slate-500">Loading inbox...</p>;
+  if (loading) return <LoadingState label="Loading approver inbox..." />;
 
   return (
     <div className="space-y-5">
@@ -79,9 +76,10 @@ export function InboxPage() {
       {error && <div className="rounded-md bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
 
       {items.length === 0 ? (
-        <div className="rounded-xl border bg-white p-10 text-center text-sm text-slate-500">
-          All caught up — no pending requests need your action right now.
-        </div>
+        <EmptyState
+          title="All caught up"
+          description="No pending requests need your action right now."
+        />
       ) : (
         <div className="space-y-3">
           {items.map((pr) => (
@@ -105,7 +103,7 @@ export function InboxPage() {
                 <p className="text-sm text-slate-700">{pr.justification}</p>
                 <p className="text-xs text-slate-400">
                   Requested by {pr.requesterName} • {pr.items.length} item(s) •{' '}
-                  {new Date(pr.createdAt).toLocaleDateString('en-IN')}
+                  {formatDate(pr.createdAt)}
                 </p>
               </div>
 

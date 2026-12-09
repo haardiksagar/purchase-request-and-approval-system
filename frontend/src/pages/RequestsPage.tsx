@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
+import { formatDate, formatInr, formatPrNo } from '../lib/format';
 import { useAuth } from '../context/AuthContext';
 import { StatusBadge } from '../components/StatusBadge';
+import { EmptyState, LoadingState } from '../components/UiStates';
 import type { PurchaseRequest, RequestStatus } from '../types';
 
 const ALL_STATUSES: RequestStatus[] = [
@@ -13,11 +15,6 @@ const ALL_STATUSES: RequestStatus[] = [
   'REJECTED',
   'ORDERED',
 ];
-
-const formatInr = (amount: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
-
-const formatPrNo = (id: number) => `PR-${String(id).padStart(5, '0')}`;
 
 export function RequestsPage() {
   const { user } = useAuth();
@@ -67,7 +64,7 @@ export function RequestsPage() {
     ? requests
     : requests.filter((r) => r.status === statusFilter);
 
-  if (loading) return <p className="text-sm text-slate-500">Loading purchase requests...</p>;
+  if (loading) return <LoadingState label="Loading purchase requests..." />;
 
   return (
     <div className="space-y-6">
@@ -141,8 +138,13 @@ export function RequestsPage() {
           <tbody className="divide-y">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
-                  No purchase requests found.
+                <td colSpan={7} className="p-4">
+                  <EmptyState
+                    title="No purchase requests yet"
+                    description="Create a request or adjust your status filter."
+                    actionLabel="New Request"
+                    actionTo="/requests/new"
+                  />
                 </td>
               </tr>
             ) : (
@@ -161,13 +163,13 @@ export function RequestsPage() {
                     <StatusBadge status={pr.status} />
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-slate-600">
-                    {pr.poNumber ?? '—'}
+                    {pr.poNumber || '—'}
                   </td>
                   <td className="px-4 py-3 text-right font-semibold text-slate-900">
                     {formatInr(pr.totalAmount)}
                   </td>
                   <td className="px-4 py-3 text-slate-500">
-                    {new Date(pr.createdAt).toLocaleDateString('en-IN')}
+                    {formatDate(pr.createdAt)}
                   </td>
                 </tr>
               ))
