@@ -2,6 +2,7 @@ package com.strainx.pr.controller;
 
 import com.strainx.pr.dto.CreateRequestDto;
 import com.strainx.pr.dto.DecisionRequest;
+import com.strainx.pr.dto.OrderRequest;
 import com.strainx.pr.dto.PurchaseRequestResponse;
 import com.strainx.pr.job.StaleApprovalJob;
 import com.strainx.pr.model.enums.RequestStatus;
@@ -59,8 +60,11 @@ public class PurchaseRequestController {
     }
 
     @PostMapping("/{id}/order")
-    public PurchaseRequestResponse order(@PathVariable Long id, Authentication auth) {
-        return requestService.order(id, auth.getName());
+    public PurchaseRequestResponse order(@PathVariable Long id,
+                                         @RequestBody(required = false) OrderRequest dto,
+                                         Authentication auth) {
+        String poNumber = (dto != null) ? dto.poNumber() : null;
+        return requestService.order(id, poNumber, auth.getName());
     }
 
     @GetMapping(value = "/export", produces = "text/csv")

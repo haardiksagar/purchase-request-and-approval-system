@@ -143,13 +143,17 @@ public class PurchaseRequestService {
     }
 
     @Transactional
-    public PurchaseRequestResponse order(Long id, String userEmail) {
+    public PurchaseRequestResponse order(Long id, String poNumber, String userEmail) {
         AppUser user = getUser(userEmail);
         authService.assertCanOrder(user);
 
         PurchaseRequest pr = getRequest(id);
         pr.apply(Action.ORDER);
-        pr.setPoNumber("PO-" + LocalDate.now().getYear() + "-" + String.format("%05d", pr.getId()));
+
+        String resolvedPo = (poNumber != null && !poNumber.isBlank())
+                ? poNumber.trim()
+                : "PO-" + LocalDate.now().getYear() + "-" + String.format("%05d", pr.getId());
+        pr.setPoNumber(resolvedPo);
         pr.setOrderedAt(Instant.now());
         return PurchaseRequestResponse.from(requestRepo.save(pr));
     }
