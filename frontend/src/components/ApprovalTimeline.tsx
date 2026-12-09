@@ -1,3 +1,4 @@
+import { formatDateTime } from '../lib/format';
 import type { Approval, ApprovalDecision, PurchaseRequest } from '../types';
 
 const DECISION_STYLES: Record<ApprovalDecision, string> = {
@@ -12,11 +13,6 @@ const DOT_STYLES: Record<ApprovalDecision, string> = {
   REJECTED: 'bg-red-600',
 };
 
-const formatTimestamp = (iso: string | null) =>
-  iso
-    ? new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
-    : 'Awaiting decision';
-
 export function ApprovalTimeline({ request }: { request: PurchaseRequest }) {
   return (
     <div className="rounded-xl border bg-white p-5 shadow-sm">
@@ -29,7 +25,7 @@ export function ApprovalTimeline({ request }: { request: PurchaseRequest }) {
           <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full bg-slate-400 ring-4 ring-white" />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-semibold text-slate-900">Request Created</span>
-            <span className="text-xs text-slate-500">{formatTimestamp(request.createdAt)}</span>
+            <span className="text-xs text-slate-500">{formatDateTime(request.createdAt)}</span>
           </div>
           <p className="mt-0.5 text-sm text-slate-600">By {request.requesterName}</p>
         </li>
@@ -56,7 +52,9 @@ export function ApprovalTimeline({ request }: { request: PurchaseRequest }) {
                     {step.decision}
                   </span>
                 </div>
-                <span className="text-xs text-slate-500">{formatTimestamp(step.decidedAt)}</span>
+                <span className="text-xs text-slate-500">
+                  {formatDateTime(step.decidedAt, 'Awaiting decision')}
+                </span>
               </div>
 
               <p className="mt-0.5 text-sm text-slate-600">
