@@ -1,6 +1,7 @@
 package com.strainx.pr.repository;
 
 import com.strainx.pr.model.Entities.PurchaseRequest;
+import com.strainx.pr.model.enums.RequestStatus;
 import com.strainx.pr.model.enums.UserRole;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -29,4 +30,13 @@ public interface PurchaseRequestRepository extends JpaRepository<PurchaseRequest
             @Param("me") Long me,
             @Param("role") UserRole role
     );
+
+    @Query("""
+        SELECT DISTINCT pr FROM PurchaseRequest pr
+        JOIN FETCH pr.requester
+        LEFT JOIN FETCH pr.items
+        WHERE pr.status = :status
+        ORDER BY pr.orderedAt DESC, pr.createdAt DESC
+    """)
+    List<PurchaseRequest> findByStatusForExport(@Param("status") RequestStatus status);
 }
