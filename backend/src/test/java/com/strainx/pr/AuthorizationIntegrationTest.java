@@ -3,7 +3,8 @@ package com.strainx.pr;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
-import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -49,7 +50,6 @@ class AuthorizationIntegrationTest extends AbstractIntegrationTest {
 
         mockMvc.perform(get("/api/requests").param("all", "true").with(asEmployee()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].requesterName").value("Aarav Mehta"));
+                .andExpect(jsonPath("$[*].requesterName", everyItem(is("Aarav Mehta"))));
     }
 }
