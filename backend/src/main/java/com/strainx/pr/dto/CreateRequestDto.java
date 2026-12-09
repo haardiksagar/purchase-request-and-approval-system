@@ -17,7 +17,7 @@ public record CreateRequestDto(
         @NotEmpty(message = "At least one item is required")
         List<@Valid ItemInput> items,
 
-        boolean submit
+        Boolean submit
 ) {
     public record ItemInput(
             @NotNull(message = "Product ID is required")
