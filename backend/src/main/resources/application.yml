@@ -17,3 +17,11 @@ management:
     web:
       exposure:
         include: health
+
+ai:
+  # OpenRouter: https://openrouter.ai/api/v1
+  # Ollama:     http://localhost:11434/v1
+  # Gemini:     https://generativelanguage.googleapis.com/v1beta/openai
+  base-url: ${AI_BASE_URL:https://openrouter.ai/api/v1}
+  api-key: ${AI_API_KEY:ollama}
+  model: ${AI_MODEL:google/gemini-2.5-flash}
