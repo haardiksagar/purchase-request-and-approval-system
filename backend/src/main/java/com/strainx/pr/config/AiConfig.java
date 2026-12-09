@@ -12,11 +12,10 @@ public class AiConfig {
 
     @Bean
     public RestClient aiRestClient(
-            RestClient.Builder builder,
             @Value("${ai.base-url}") String baseUrl,
             @Value("${ai.api-key}") String apiKey) {
 
-        return builder
+        return RestClient.builder()
                 .baseUrl(baseUrl)
                 .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
