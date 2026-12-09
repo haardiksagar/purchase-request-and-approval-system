@@ -44,3 +44,17 @@ export interface PurchaseRequest {
   items: RequestItem[];
   approvals: Approval[];
 }
+
+export interface Product {
+  id: number;
+  sku: string;
+  name: string;
+  category: string;
+  unitPriceInr: number;
+}
+
+export interface ParsedRequestResponse {
+  items: { productId: number; quantity: number }[];
+  neededByDate: string | null;
+  justification: string;
+}
