@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.List;
 
 public interface ApprovalRepository extends JpaRepository<Approval, Long> {
 
@@ -34,4 +35,15 @@ public interface ApprovalRepository extends JpaRepository<Approval, Long> {
     );
 
     boolean existsByPurchaseRequestIdAndStage(Long purchaseRequestId, Stage stage);
+
+    @Query("""
+        SELECT a FROM Approval a
+        JOIN FETCH a.purchaseRequest pr
+        JOIN FETCH pr.requester r
+        LEFT JOIN FETCH r.manager
+        WHERE a.decision = com.strainx.pr.model.enums.ApprovalDecision.PENDING
+          AND a.createdAt < :cutoff
+        ORDER BY a.createdAt ASC
+    """)
+    List<Approval> findStalePending(@Param("cutoff") Instant cutoff);
 }
