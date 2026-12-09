@@ -72,7 +72,7 @@ public class PurchaseRequestService {
 
         pr.setTotalAmount(totalAmount.setScale(2, RoundingMode.HALF_UP));
 
-        if (dto.submit()) {
+        if (Boolean.TRUE.equals(dto.submit())) {
             pr.apply(Action.SUBMIT);
             addPendingApproval(pr, Stage.MANAGER);
         }
@@ -83,7 +83,7 @@ public class PurchaseRequestService {
     @Transactional(readOnly = true)
     public List<PurchaseRequestResponse> list(boolean all, String userEmail) {
         AppUser user = getUser(userEmail);
-        return requestRepo.findVisible(all, user.getId(), user.getRole())
+        return requestRepo.findVisible(all, user.getId(), user.getRole().name())
                 .stream()
                 .map(PurchaseRequestResponse::from)
                 .toList();
