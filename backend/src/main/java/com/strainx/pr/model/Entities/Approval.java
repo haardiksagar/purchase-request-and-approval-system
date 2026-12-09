@@ -1,6 +1,7 @@
 package com.strainx.pr.model.Entities;
 
 import com.strainx.pr.model.enums.ApprovalDecision;
+import com.strainx.pr.model.enums.Stage;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,8 +23,12 @@ public class Approval {
     private PurchaseRequest purchaseRequest;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "approver_id", nullable = false)
+    @JoinColumn(name = "approver_id")
     private AppUser approver;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Stage stage;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -31,6 +36,9 @@ public class Approval {
 
     @Column(columnDefinition = "TEXT")
     private String comment;
+
+    @Column(name = "decided_at")
+    private Instant decidedAt;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
