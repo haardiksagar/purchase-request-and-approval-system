@@ -24,9 +24,15 @@ public class RequestItem {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
+    @Column(name = "product_name", nullable = false, length = 150)
+    private String productName;
+
     @Column(nullable = false)
     private Integer quantity;
 
     @Column(name = "unit_price", nullable = false, precision = 12, scale = 2)
     private BigDecimal unitPrice;
+
+    @Column(name = "line_total", nullable = false, precision = 14, scale = 2)
+    private BigDecimal lineTotal;
 }
