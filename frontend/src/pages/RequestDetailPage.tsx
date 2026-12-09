@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
 import { StatusBadge } from '../components/StatusBadge';
@@ -17,15 +17,21 @@ export function RequestDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadDetail = useCallback(async () => {
     if (!id) return;
-    api.get<PurchaseRequest>(`/api/requests/${id}`)
-      .then(setRequest)
-      .catch((err) =>
-        setError(err instanceof ApiError ? err.message : 'Could not load purchase request')
-      )
-      .finally(() => setLoading(false));
+    try {
+      const data = await api.get<PurchaseRequest>(`/api/requests/${id}`);
+      setRequest(data);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not load purchase request');
+    } finally {
+      setLoading(false);
+    }
   }, [id]);
+
+  useEffect(() => {
+    loadDetail();
+  }, [loadDetail]);
 
   if (loading) return <p className="text-sm text-slate-500">Loading request details...</p>;
   if (error || !request) {
@@ -68,7 +74,7 @@ export function RequestDetailPage() {
         </div>
       </div>
 
-      <ActionPanel request={request} onUpdated={setRequest} />
+      <ActionPanel request={request} onMutated={loadDetail} />
 
       <div className="grid gap-4 rounded-xl border bg-white p-5 shadow-sm sm:grid-cols-3">
         <div>
