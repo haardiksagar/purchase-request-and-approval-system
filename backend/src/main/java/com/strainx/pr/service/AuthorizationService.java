@@ -48,6 +48,13 @@ public class AuthorizationService {
         }
     }
 
+    public void assertIsProcurement(AppUser actor) {
+        if (actor.getRole() != UserRole.PROCUREMENT) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "NOT_PROCUREMENT",
+                    "Only procurement can perform this operation");
+        }
+    }
+
     public void assertCanView(PurchaseRequest pr, AppUser actor) {
         if (actor.getRole() == UserRole.PROCUREMENT) {
             return;
