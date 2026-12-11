@@ -2,8 +2,6 @@
 
 Internal lab procurement portal built with **Spring Boot 4.2 (Java 21, Maven)**, **PostgreSQL 16 + Flyway**, and **React 19 + TypeScript + Tailwind CSS**. Supports server-side INR pricing, a guarded 2-stage approval state machine, AI-assisted natural-language request drafting, Tally CSV export, and stale-approval alerts.
 
-![StrainX PR Portal Screenshot](docs/screenshot.png)
-
 ---
 
 ## Prerequisites
